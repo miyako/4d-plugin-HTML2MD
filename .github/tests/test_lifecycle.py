@@ -487,13 +487,13 @@ class WorkflowTests(unittest.TestCase):
                  'notarytool submit "$DMG_PATH"', 'stapler staple "$DMG_PATH"']
         for gate in gates:
             self.assertLess(build.index(gate), build.index("release.py publish"))
-        self.assertIn("needs: [version, build-windows]", build)
+        self.assertIn("needs: [version, build-windows, sign-windows, verify-signed-windows]", build)
         for secret in ("APPLE_DEVELOPER_ID_CERTIFICATE", "APPLE_DEVELOPER_ID_CERTIFICATE_PASSWORD",
                        "KEYCHAIN_PASSWORD", "NOTARYTOOL_APPLE_ID", "NOTARYTOOL_TEAM_ID",
                        "NOTARYTOOL_PASSWORD"):
             self.assertIn(f"secrets.{secret}", build)
         for preserved in ('MACOS_DEPLOYMENT_TARGET: \'10.13\'', '-A x64',
-                          'CMAKE_OSX_ARCHITECTURES="arm64;x86_64"', "windows-binaries",
+                          'CMAKE_OSX_ARCHITECTURES="arm64;x86_64"', "stage verified signed windows binary",
                           'ditto -c -k --keepParent', 'hdiutil create -format UDBZ'):
             self.assertIn(preserved, build)
 
